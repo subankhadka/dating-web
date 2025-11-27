@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Finding The Right Partner</title>
+  <style>
+    /* Simple, modern single-file styles */
+    :root{
+      --accent:#6c5ce7;
+      --muted:#6b7280;
+      --bg:#f7f7fb;
+      --card:#ffffff;
+      --glass: rgba(255,255,255,0.6);
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,var(--bg),#ffffff);color:#111827}
+    header{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;background:transparent}
+    .logo{display:flex;align-items:center;gap:12px}
+    .logo .mark{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#00b894);display:flex;align-items:center;justify-content:center;color:white;font-weight:700}
+    .container{max-width:1100px;margin:24px auto;padding:16px}
+    .grid{display:grid;grid-template-columns:320px 1fr;gap:20px}
+    .card{background:var(--card);border-radius:12px;padding:16px;box-shadow:0 6px 20px rgba(16,24,40,0.06)}
+    .profile-setup input,.profile-setup textarea, .search-row select, .search-row input{width:100%;padding:10px;border-radius:8px;border:1px solid #e6e9ef;margin-top:8px}
+    .btn{display:inline-block;padding:10px 14px;border-radius:8px;background:var(--accent);color:#fff;text-decoration:none;border:none;cursor:pointer}
+    .small{font-size:13px;color:var(--muted)}
+    .matches{display:flex;flex-direction:column;gap:12px}
+    .person{display:flex;gap:12px;align-items:center}
+    .avatar{width:64px;height:64px;border-radius:12px;background:#eef2ff;display:flex;align-items:center;justify-content:center;font-weight:700}
+    .people-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+    .card-person{padding:12px;border-radius:10px;background:linear-gradient(180deg,#fff,#fbfbff);border:1px solid #f0f2ff}
+    .actions{display:flex;gap:8px;margin-top:8px}
+    .btn-outline{background:transparent;border:1px solid #e6e9ef;color:var(--muted)}
+    .center{text-align:center}
+    .hero{padding:26px;border-radius:12px;background:linear-gradient(90deg,#fff,#f8f9ff);display:flex;align-items:center;gap:20px}
+    .hero h1{margin:0;font-size:20px}
+    footer{padding:18px;text-align:center;color:var(--muted);font-size:13px}
+    /* responsive */
+    @media (max-width:900px){.grid{grid-template-columns:1fr} .container{padding:10px}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <div class="mark">FP</div>
+      <div>
+        <div style="font-weight:800">Finding The Right Partner</div>
+        <div class="small">A friendly demo dating web (single-file)</div>
+      </div>
+    </div>
+    <div>
+      <button id="btn-open-login" class="btn">Log in / Sign up</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="hero card">
+      <div style="flex:1">
+        <h1>Find people who match your interests — safely and simply</h1>
+        <p class="small">This is a single-file demo. Data is stored locally in your browser. To make it public you need a backend and a database.</p>
+        <div style="margin-top:12px">
+          <button class="btn" id="btn-get-started">Get started</button>
+          <button class="btn btn-outline" id="btn-sample">Try sample profiles</button>
+        </div>
+      </div>
+      <div style="width:220px">
+        <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='140'><rect rx='12' width='220' height='140' fill='%236c5ce7'/><text x='50%' y='50%' font-size='18' text-anchor='middle' fill='white' font-family='Arial' dy='.3em'>❤ Meet matches</text></svg>" alt="hero">
+      </div>
+    </div>
+
+    <div class="grid" style="margin-top:18px">
+      <aside class="card">
+        <h3>Your Profile</h3>
+        <div id="profileSummary" class="small">Not signed in</div>
+        <hr style="margin:12px 0">
+        <div class="profile-setup">
+          <label>Name<input id="inp-name" placeholder="Your name"></label>
+          <label>Age<input id="inp-age" type="number" min="18" placeholder="Age"></label>
+          <label>Gender<select id="inp-gender"><option>Prefer not to say</option><option>Male</option><option>Female</option><option>Other</option></select></label>
+          <label>Bio<textarea id="inp-bio" rows="3" placeholder="Write a short bio..."></textarea></label>
+          <label>Interests (comma separated)<input id="inp-interests" placeholder="e.g. hiking, music, coding"></label>
+          <label>Profile Photo<input id="inp-photo" type="file" accept="image/*"></label>
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <button class="btn" id="btn-save-profile">Save profile</button>
+            <button class="btn btn-outline" id="btn-clear">Clear</button>
+          </div>
+        </div>
+      </aside>
+
+      <section>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px">
+          <div class="search-row" style="display:flex;gap:10px;align-items:center">
+            <input id="filter-key" placeholder="Search name or interest">
+            <select id="filter-gender"><option value="any">Any gender</option><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option></select>
+            <input id="filter-age-min" type="number" placeholder="min age" style="width:90px">
+            <input id="filter-age-max" type="number" placeholder="max age" style="width:90px">
+            <button class="btn btn-outline" id="btn-apply">Apply</button>
+          </div>
+          <div>
+            <button class="btn" id="btn-show-matches">Matches (<span id="match-count">0</span>)</button>
+          </div>
+        </div>
+
+        <div id="people" class="people-grid"></div>
+
+        <div id="no-people" class="card center small" style="display:none;margin-top:12px">No profiles found. Add your profile or load sample profiles.</div>
+
+        <hr style="margin:18px 0">
+        <div class="card">
+          <h3>Your Matches & Messages</h3>
+          <div id="matchesList" class="matches"></div>
+        </div>
+
+      </section>
+    </div>
+
+    <footer>
+      Demo single-file dating web • Data stored in your browser (localStorage). Not for production use.
+    </footer>
+  </main>
+
+  <!-- Login / Signup Modal (simple) -->
+  <div id="modal" style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(2,6,23,0.45);padding:12px">
+    <div style="width:420px;max-width:95%" class="card">
+      <h3 id="modal-title">Sign in / Sign up</h3>
+      <div class="small">Enter a username (this demo keeps everything locally).</div>
+      <label style="display:block;margin-top:8px">Username<input id="modal-username" placeholder="username"></label>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn" id="modal-save">Continue</button>
+        <button class="btn btn-outline" id="modal-cancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Simple single-file demo app using localStorage
+    const storageKey = 'fp_demo_profiles_v1';
+    const usersKey = 'fp_demo_users_v1';
+    const sessionKey = 'fp_demo_session_v1';
+
+    // Helpers
+    const $ = id => document.getElementById(id);
+
+    function saveToStorage(key, obj){ localStorage.setItem(key, JSON.stringify(obj)); }
+    function loadFromStorage(key, fallback){ try{const v=JSON.parse(localStorage.getItem(key));return v||fallback;}catch(e){return fallback;} }
+
+    // Initial sample profiles (will be inserted if user asks sample)
+    const sampleProfiles = [
+      {id:'p1',name:'Asha',age:24,gender:'Female',bio:'Loves trekking and coffee. Learning photography.',interests:['hiking','coffee','photography'],photo:null},
+      {id:'p2',name:'Rohit',age:27,gender:'Male',bio:'Software dev who likes football and cooking.',interests:['coding','football','cooking'],photo:null},
+      {id:'p3',name:'Maya',age:22,gender:'Female',bio:'Artist and music fan. Open to new adventures.',interests:['art','music','travel'],photo:null},
+      {id:'p4',name:'Sam',age:29,gender:'Other',bio:'Gym, tech, and memes.',interests:['fitness','tech','gaming'],photo:null}
+    ];
+
+    // App state
+    let profiles = loadFromStorage(storageKey, []);
+    let users = loadFromStorage(usersKey, {}); // key: username -> {username, profileId, likes:[], matches:[], messages: {matchId: [msgs]}}
+    let session = loadFromStorage(sessionKey, null);
+
+    // UI wiring
+    function refreshProfileSummary(){
+      const el = $('profileSummary');
+      if(!session){ el.innerHTML = 'Not signed in'; return; }
+      const u = users[session];
+      if(!u || !u.profileId) { el.innerHTML = `Signed in as <b>${session}</b> — No profile yet`; return; }
+      const prof = profiles.find(p=>p.id===u.profileId);
+      if(!prof){ el.innerHTML = `Signed in as <b>${session}</b> — No profile yet`; return; }
+      el.innerHTML = `<b>${prof.name}</b> — ${prof.age} • ${prof.gender}<div class='small'>${prof.bio||''}</div>`;
+    }
+
+    function renderPeople(list){
+      const container = $('people');
+      container.innerHTML = '';
+      if(!list.length){ $('no-people').style.display='block'; } else { $('no-people').style.display='none'; }
+      list.forEach(p=>{
+        const card = document.createElement('div'); card.className='card-person card';
+        const img = `<div class='avatar'>${p.name.charAt(0).toUpperCase()}</div>`;
+        card.innerHTML = `<div style='display:flex;align-items:center;gap:10px'>${img}<div style='flex:1'><div style='font-weight:700'>${p.name}, ${p.age}</div><div class='small'>${p.gender} • ${p.interests.join(', ')}</div><div style='margin-top:8px'>${p.bio}</div></div></div>`;
+        const actions = document.createElement('div'); actions.className='actions';
+        const btnLike = document.createElement('button'); btnLike.textContent='❤ Like'; btnLike.className='btn';
+        btnLike.onclick = ()=>{ handleLike(p.id); };
+        const btnView = document.createElement('button'); btnView.textContent='View'; btnView.className='btn btn-outline';
+        btnView.onclick = ()=>{ alert(`Profile of ${p.name}\n\n${p.bio}\nInterests: ${p.interests.join(', ')}`); };
+        actions.appendChild(btnLike); actions.appendChild(btnView);
+        card.appendChild(actions);
+        container.appendChild(card);
+      })
+    }
+
+    function renderMatches(){
+      const el = $('matchesList'); el.innerHTML='';
+      if(!session){ el.innerHTML='<div class="small">Sign in to see matches and messages.</div>'; return; }
+      const u = users[session]; if(!u) { el.innerHTML='<div class="small">No user data.</div>'; return; }
+      const matches = u.matches || [];
+      if(matches.length===0){ el.innerHTML='<div class="small">No matches yet. Like people to create matches.</div>'; return; }
+      matches.forEach(mid=>{
+        const prof = profiles.find(p=>p.id===mid);
+        if(!prof) return;
+        const row = document.createElement('div'); row.className='person card';
+        row.innerHTML = `<div class='avatar'>${prof.name.charAt(0)}</div><div style='flex:1'><div style='font-weight:700'>${prof.name} <span class='small'>${prof.age}</span></div><div class='small'>${prof.bio}</div></div>`;
+        const btnMsg = document.createElement('button'); btnMsg.className='btn'; btnMsg.textContent='Message'; btnMsg.onclick = ()=>{ openChat(mid); };
+        row.appendChild(btnMsg);
+        el.appendChild(row);
+      })
+    }
+
+    function handleLike(targetId){
+      if(!session){ openModal(); return; }
+      const u = users[session]; if(!u){ alert('No user found'); return; }
+      if(!u.likes) u.likes = [];
+      if(u.likes.includes(targetId)){ alert('You already liked this person'); return; }
+      u.likes.push(targetId);
+      // If mutual (i.e., the target also liked you) -> match
+      const targetOwner = findOwnerOfProfile(targetId);
+      if(targetOwner && users[targetOwner] && users[targetOwner].likes && users[targetOwner].likes.includes(u.profileId)){
+        // create mutual match
+        u.matches = u.matches || [];
+        if(!u.matches.includes(targetId)) u.matches.push(targetId);
+        users[targetOwner].matches = users[targetOwner].matches || [];
+        if(!users[targetOwner].matches.includes(u.profileId)) users[targetOwner].matches.push(u.profileId);
+        alert('It\'s a match! You can message them from Matches.');
+      } else {
+        alert('Liked — if they like you back it becomes a match.');
+      }
+      saveAll(); renderMatches(); updateMatchCount();
+    }
+
+    function findOwnerOfProfile(profileId){
+      for(const uname in users){ if(users[uname].profileId===profileId) return uname; }
+      return null;
+    }
+
+    function openChat(profileId){
+      if(!session){ openModal(); return; }
+      const u = users[session]; u.messages = u.messages || {};
+      if(!u.messages[profileId]) u.messages[profileId] = [];
+      const history = u.messages[profileId];
+      const their = profiles.find(p=>p.id===profileId);
+      const text = prompt(`Chat with ${their.name} — type message (this demo stores messages only for your account).\n\nChat history:\n${history.map(m=>m).join('\n')}`);
+      if(text && text.trim()){ history.push('You: '+text.trim()); saveAll(); alert('Message saved locally in your account.'); }
+    }
+
+    function saveAll(){ saveToStorage(storageKey, profiles); saveToStorage(usersKey, users); }
+
+    function updateMatchCount(){
+      let count = 0; if(session && users[session] && users[session].matches) count = users[session].matches.length; $('match-count').textContent = count;
+    }
+
+    // Filters
+    function applyFilters(){
+      const key = $('filter-key').value.trim().toLowerCase();
+      const gender = $('filter-gender').value;
+      const min = parseInt($('filter-age-min').value) || 0;
+      const max = parseInt($('filter-age-max').value) || 200;
+      let list = profiles.filter(p=>{
+        if(gender!=='any' && p.gender!==gender) return false;
+        if(p.age<min || p.age>max) return false;
+        if(key){
+          if(p.name.toLowerCase().includes(key)) return true;
+          if(p.interests.join(' ').toLowerCase().includes(key)) return true;
+          return false;
+        }
+        return true;
+      });
+      renderPeople(list);
+    }
+
+    // Modal
+    function openModal(){ $('modal').style.display='flex'; $('modal-username').value=''; }
+    function closeModal(){ $('modal').style.display='none'; }
+
+    // Profile photo handling
+    function fileToDataUrl(file){ return new Promise((res,rej)=>{ const reader = new FileReader(); reader.onload = e=>res(e.target.result); reader.onerror=rej; reader.readAsDataURL(file); }); }
+
+    // Save profile from left panel
+    async function saveProfile(){
+      const name = $('inp-name').value.trim(); const age = parseInt($('inp-age').value); const gender = $('inp-gender').value; const bio = $('inp-bio').value.trim(); const interests = $('inp-interests').value.split(',').map(s=>s.trim()).filter(Boolean);
+      if(!name || !age) { alert('Please provide name and age'); return; }
+      let photo = null;
+      const f = $('inp-photo').files[0]; if(f) photo = await fileToDataUrl(f);
+      // create profile object
+      const id = 'p_' + Date.now();
+      const prof = {id,name,age,gender,bio,interests,photo};
+      profiles.push(prof);
+      // attach to current session if logged in
+      if(session){ users[session] = users[session] || {username:session}; users[session].profileId = prof.id; }
+      saveAll(); renderAll(); alert('Profile saved');
+    }
+
+    function clearInputs(){ $('inp-name').value=''; $('inp-age').value=''; $('inp-bio').value=''; $('inp-interests').value=''; $('inp-photo').value=''; $('inp-gender').value='Prefer not to say'; }
+
+    function renderAll(){ applyFilters(); refreshProfileSummary(); renderMatches(); updateMatchCount(); }
+
+    // Modal actions
+    $('btn-open-login').addEventListener('click', openModal);
+    $('modal-cancel').addEventListener('click', closeModal);
+    $('modal-save').addEventListener('click', ()=>{
+      const username = $('modal-username').value.trim(); if(!username){ alert('Enter a username'); return; }
+      session = username; saveToStorage(sessionKey, session);
+      users[username] = users[username] || {username, likes:[], matches:[], messages:{}};
+      saveAll(); closeModal(); renderAll(); alert('Signed in as ' + username);
+    });
+
+    // Buttons wiring
+    $('btn-save-profile').addEventListener('click', ()=>{ saveProfile(); });
+    $('btn-clear').addEventListener('click', clearInputs);
+    $('btn-get-started').addEventListener('click', openModal);
+    $('btn-sample').addEventListener('click', ()=>{ // add sample if none
+      sampleProfiles.forEach(s=>{ s.id = 'sample_'+Math.random().toString(36).slice(2,9); profiles.push(s); }); saveAll(); renderAll(); });
+    $('btn-apply').addEventListener('click', applyFilters);
+    $('btn-show-matches').addEventListener('click', ()=>{ window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'}); });
+
+    // Initialize
+    renderAll();
+
+    // If there are zero profiles, show a friendly hint
+    if(profiles.length===0){ $('no-people').style.display='block'; }
+
+  </script>
+
+</body>
+</html>
